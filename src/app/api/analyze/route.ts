@@ -1,10 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { analyzeNews } from '@/lib/groq';
+import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
-  const { text } = await req.json();
+  try {
+    const { text } = await req.json();
 
-  const result = await analyzeNews(text);
+    if (!text) {
+      return NextResponse.json({ error: "No text provided" }, { status: 400 });
+    }
 
-  return NextResponse.json({ result });
+    const { analyzeNews } = await import("@/lib/groq"); // 🔥 lazy import
+
+    const result = await analyzeNews(text);
+
+    return NextResponse.json({ result });
+
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error.message || "Server error" },
+      { status: 500 }
+    );
+  }
 }
